@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+
+
+    <!-- Thu muc chua file log -->
+    <property name="LOG_DIR" value="logs" />
+
+    <!-- Ten file log -->
+    <property name="LOG_FILE" value="app" />
+
+    <!-- Format log cho Console (co mau sac) -->
+    <property name="CONSOLE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss} %highlight(%-5level) %cyan(%logger{36}) - %msg%n" />
+
+    <!-- Format log cho File (khong mau sac) -->
+    <property name="FILE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n" />
+
+
+
+
+    <springProfile name="dev">
+
+        <!-- Appender: in ra Console -->
+        <appender name="CONSOLE"
+                  class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>${CONSOLE_PATTERN}</pattern>
+                <charset>UTF-8</charset>
+            </encoder>
+        </appender>
+
+        <!-- Root logger: dung CONSOLE, muc DEBUG -->
+        <root level="DEBUG">
+            <appender-ref ref="CONSOLE" />
+        </root>
+
+        <!-- Logger rieng cho package cua minh -->
+        <logger name="com.example.loggingdemo"
+                level="DEBUG"
+                additivity="false">
+            <appender-ref ref="CONSOLE" />
+        </logger>
+
+    </springProfile>
+
+
+
+    <springProfile name="prod">
+
+        <!-- Appender: ghi ra file, tu dong cat va nen -->
+        <appender name="ROLLING_FILE"
+                  class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+            <!-- File dang ghi hien tai -->
+            <file>${LOG_DIR}/${LOG_FILE}.log</file>
+
+            <!-- Chinh sach cat va nen file -->
+            <rollingPolicy
+                    class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+
+                <!-- Ten file sau khi cat:
+                     logs/app.2026-05-23.1.log.gz -->
+                <fileNamePattern>
+                    ${LOG_DIR}/${LOG_FILE}.%d{yyyy-MM-dd}.%i.log.gz
+                </fileNamePattern>
+
+                <!-- Cat file khi vuot 10MB -->
+                <maxFileSize>10MB</maxFileSize>
+
+                <!-- Giu toi da 30 ngay, file cu hon tu xoa -->
+                <maxHistory>30</maxHistory>
+
+                <!-- Tong dung luong toi da cua tat ca file log -->
+                <totalSizeCap>1GB</totalSizeCap>
+
+            </rollingPolicy>
+
+            <!-- Format noi dung ghi vao file -->
+            <encoder>
+                <pattern>${FILE_PATTERN}</pattern>
+                <charset>UTF-8</charset>
+            </encoder>
+
+        </appender>
+
+        <!-- Root logger: dung ROLLING_FILE, muc INFO -->
+        <root level="INFO">
+            <appender-ref ref="ROLLING_FILE" />
+        </root>
+
+        <!-- Logger rieng cho package cua minh -->
+        <logger name="com.example.loggingdemo"
+                level="INFO"
+                additivity="false">
+            <appender-ref ref="ROLLING_FILE" />
+        </logger>
+
+    </springProfile>
+
+
+
+    <!-- Giam log cua Spring Boot framework -->
+    <logger name="org.springframework" level="WARN" />
+    <logger name="org.hibernate" level="WARN" />
+    <logger name="com.zaxxer.hikari" level="WARN" />
+
+</configuration>
